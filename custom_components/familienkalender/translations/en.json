@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Familienkalender",
+        "description": "Enter the app address and the access key from Settings → Home Assistant.",
+        "data": { "url": "Address", "token": "Access key" }
+      },
+      "reauth_confirm": {
+        "title": "New access key",
+        "description": "The current key is invalid. Please create a new one in the app.",
+        "data": { "token": "Access key" }
+      }
+    },
+    "error": {
+      "cannot_connect": "The app is not reachable.",
+      "invalid_auth": "The access key is invalid or was revoked.",
+      "invalid_url": "Please enter an address starting with https://."
+    },
+    "abort": {
+      "already_configured": "This app is already connected.",
+      "reauth_successful": "New access key saved."
+    }
+  }
+}

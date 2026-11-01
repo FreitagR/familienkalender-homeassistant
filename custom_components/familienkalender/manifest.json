@@ -1,0 +1,12 @@
+{
+  "domain": "familienkalender",
+  "name": "Familienkalender",
+  "codeowners": ["@FreitagR"],
+  "config_flow": true,
+  "documentation": "https://github.com/FreitagR/familienkalender-homeassistant",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/FreitagR/familienkalender-homeassistant/issues",
+  "requirements": [],
+  "version": "1.1.0"
+}

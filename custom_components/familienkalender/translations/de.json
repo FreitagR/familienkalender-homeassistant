@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Familienkalender verbinden",
+        "description": "Adresse der App und den Zugangsschlüssel aus Einstellungen → Home Assistant eintragen.",
+        "data": { "url": "Adresse", "token": "Zugangsschlüssel" }
+      },
+      "reauth_confirm": {
+        "title": "Neuer Zugangsschlüssel",
+        "description": "Der bisherige Schlüssel ist ungültig. Bitte in der App einen neuen erstellen.",
+        "data": { "token": "Zugangsschlüssel" }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die App ist nicht erreichbar.",
+      "invalid_auth": "Der Zugangsschlüssel ist ungültig oder wurde widerrufen.",
+      "invalid_url": "Bitte eine Adresse mit https:// angeben."
+    },
+    "abort": {
+      "already_configured": "Diese App ist bereits verbunden.",
+      "reauth_successful": "Neuer Zugangsschlüssel gespeichert."
+    }
+  }
+}
