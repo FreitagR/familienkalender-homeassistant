@@ -13,14 +13,23 @@ Bringt den selbst gehosteten Familienkalender nach Home Assistant:
 Home Assistant fragt die App alle 30 Sekunden ab. Das funktioniert auch, wenn
 Home Assistant zu Hause hinter DS-Lite oder CGNAT läuft.
 
-## Installation über HACS
+## Installation über den Marketplace (ab Home Assistant 2026.11)
 
-1. In HACS oben rechts **⋮ → Benutzerdefinierte Repositories** öffnen.
-2. Repository `https://github.com/FreitagR/familienkalender-homeassistant`,
-   Typ **Integration**, hinzufügen.
-3. **Familienkalender** suchen, herunterladen und Home Assistant neu starten.
+1. In Home Assistant **Einstellungen → Marketplace** öffnen und ein Repository
+   per Link hinzufügen: `https://github.com/FreitagR/familienkalender-homeassistant`.
+   Beim ersten Mal fragt Home Assistant nach der Verbindung mit GitHub (Code
+   anzeigen, auf GitHub bestätigen).
+2. **Familienkalender** installieren und Home Assistant neu starten.
 
-Updates erscheinen danach wie bei jeder anderen HACS-Integration.
+Updates erscheinen danach im Marketplace.
+
+**Ältere Home-Assistant-Versionen mit HACS:** In HACS oben rechts
+**⋮ → Benutzerdefinierte Repositories** die Adresse oben mit Typ
+**Integration** hinzufügen, **Familienkalender** herunterladen und neu starten.
+
+**Ohne Marketplace und HACS:** Auf GitHub **Code → Download ZIP**, den Ordner
+`custom_components/familienkalender` nach `config/custom_components` kopieren
+und Home Assistant neu starten. Updates spielst du dann selbst ein.
 
 ## Einrichtung
 
