@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.3.1
+
+- Neue Beschreibung mit Bildern – auch im Marketplace auf dem Handy gut lesbar.
+
 ## 1.3.0
 
 - Knöpfe je Tier: „<Tier> gefüttert“ und „<Tier> Gassi“ – hakt die fällige Zeit ab; in der App steht „Home Assistant“.
