@@ -13,7 +13,7 @@ from .api import FamilienkalenderApi
 from .const import CONF_TOKEN, CONF_URL
 from .coordinator import FamilienkalenderConfigEntry, FamilienkalenderCoordinator, FamilienkalenderExtrasCoordinator
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.CALENDAR, Platform.SENSOR, Platform.TODO]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.CALENDAR, Platform.EVENT, Platform.SENSOR, Platform.TODO]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: FamilienkalenderConfigEntry) -> bool:

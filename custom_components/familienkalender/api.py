@@ -121,6 +121,32 @@ class Snapshot:
     medications: dict[str, Medication] | None
 
 
+@dataclass(slots=True)
+class Activity:
+    """Ereignis aus der App (Aufgabe erledigt, angekommen, Tier versorgt …)."""
+
+    id: str
+    # task, trip, pet, medication, shopping
+    area: str
+    # erledigt, unterwegs, angekommen, gefuettert, gassi, gegeben, hinzugefuegt
+    type: str
+    at: str
+    person: str | None
+    person_id: str | None
+    title: str
+    by: str | None
+    expected_at: str | None
+    list_name: str | None
+
+
+@dataclass(slots=True)
+class ActivityPage:
+    cursor: str
+    arrivals: bool
+    medications: bool
+    events: list[Activity]
+
+
 def _slots(raw: list[dict[str, Any]]) -> list[Slot]:
     return [Slot(slot=s["slot"], time=s["time"], done=s["done"], by=s.get("by")) for s in raw]
 
@@ -335,6 +361,34 @@ class FamilienkalenderApi:
                 for c in data.get("coparenting", [])
             ],
             birthdays=[Birthday(name=b["name"], date=b["date"], turns=b.get("turns")) for b in data.get("birthdays", [])],
+        )
+
+    async def activity(self, since: str | None) -> ActivityPage | None:
+        """Ereignisse seit `since` (ohne: nur Zeitmarke) – None bei älteren App-Versionen."""
+        try:
+            data = await self._request("GET", "/activity", params={"since": since} if since else None)
+        except FamilienkalenderNotFound:
+            return None
+        enabled = data.get("enabled", {})
+        return ActivityPage(
+            cursor=data["cursor"],
+            arrivals=bool(enabled.get("arrivals")),
+            medications=bool(enabled.get("medications")),
+            events=[
+                Activity(
+                    id=e["id"],
+                    area=e["area"],
+                    type=e["type"],
+                    at=e["at"],
+                    person=e.get("person"),
+                    person_id=e.get("personId"),
+                    title=e.get("title", ""),
+                    by=e.get("by"),
+                    expected_at=e.get("expectedAt"),
+                    list_name=e.get("list"),
+                )
+                for e in data.get("events", [])
+            ],
         )
 
     async def log_pet(self, pet_id: str, kind: str, name: str | None = None) -> None:

@@ -26,6 +26,7 @@
 - 🎂 **Geburtstage** – der nächste mit Alter
 - 🐾 **Tiere** – Knöpfe „gefüttert“ und „Gassi“, Schalter „überfällig“
 - 💊 **Medikamente** – „gegeben“ und „fällig“, nur wenn du es freigibst
+- ⚡ **Ereignisse** – „Aufgabe erledigt“, „angekommen“, „Tier versorgt“ … lösen Automationen aus
 
 ## So sieht es aus
 
@@ -73,7 +74,7 @@ Auf GitHub **Code → Download ZIP**, den Ordner `custom_components/familienkale
 2. In Home Assistant **Einstellungen → Geräte & Dienste → Integration hinzufügen → Familienkalender**.
 3. Adresse der App (`https://familienkalender.app`) und den Schlüssel eintragen.
 
-Medikamente sieht Home Assistant nur, wenn du beim Zugang in der App den Schalter **Medikamente** einschaltest.
+Medikamente und Ankünfte sieht Home Assistant nur, wenn du beim Zugang in der App die Schalter **Medikamente** bzw. **Ankünfte** einschaltest.
 
 ## Entitäten
 
@@ -131,6 +132,22 @@ Mit *(aus)* markierte sind angelegt, aber standardmäßig ausgeschaltet; du akti
   `button…_<person>_<mittel>_gegeben`
 - ***Person Mittel* fällig** – an, wenn eine Gabe seit 30 Minuten offen ist \
   `binary_sensor…_<person>_<mittel>_fallig`
+
+### Ereignisse
+
+Ereignis-Entitäten lösen aus, sobald in der App etwas passiert (Abgleich alle 30 Sekunden).
+Typ und Daten stehen im Ereignis – im Automations-Editor als Auslöser wählbar.
+
+- **Aufgabe erledigt** – Typ `erledigt`; Daten `person`, `aufgabe` \
+  `event…_aufgabe_erledigt`
+- **Ankunft** *(nur mit Freigabe „Ankünfte“)* – Typ `angekommen` oder `unterwegs`; Daten `person`, `ort`, `erwartet` \
+  `event…_ankunft`
+- **Tiere versorgt** – Typ `gefuettert` oder `gassi`; Daten `tier`, `von` \
+  `event…_tiere_versorgt`
+- **Medikament gegeben** *(nur mit Freigabe)* – Typ `gegeben`; Daten `person`, `mittel`, `von` \
+  `event…_medikament_gegeben`
+- **Einkaufsliste** – Typ `hinzugefuegt`; Daten `eintrag`, `liste`, `von` \
+  `event…_einkaufsliste`
 
 ## Aktion „Im Namen von drücken“
 
@@ -218,6 +235,46 @@ actions:
 </details>
 
 <details>
+<summary><b>Licht an, wenn jemand zuhause ankommt</b></summary>
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.familienkalender_ankunft
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.to_state.attributes.event_type == 'angekommen'
+         and trigger.to_state.attributes.ort == 'Zuhause' }}
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.flur
+```
+
+</details>
+
+<details>
+<summary><b>Ansage, wenn eine Aufgabe erledigt ist</b></summary>
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.familienkalender_aufgabe_erledigt
+actions:
+  - action: tts.speak
+    target:
+      entity_id: tts.home_assistant_cloud
+    data:
+      media_player_entity_id: media_player.kueche
+      message: >-
+        Super, {{ trigger.to_state.attributes.person }}!
+        {{ trigger.to_state.attributes.aufgabe }} ist erledigt.
+```
+
+</details>
+
+<details>
 <summary><b>Eine Stunde vor jedem Termin von Mia erinnern</b></summary>
 
 ```yaml
@@ -257,7 +314,7 @@ actions:
 
 - Der Zugangsschlüssel darf **lesen**, **Aufgaben, Listen und Tiere abhaken** und **Listen bearbeiten**.
   Termine und Aufgaben anlegen oder löschen geht nur in der App.
-- **Medikamente** sind Gesundheitsdaten: Home Assistant sieht sie nur, wenn du sie je Zugang freigibst.
+- **Medikamente** sind Gesundheitsdaten, **Ankünfte** verraten, wer wo ist: Home Assistant sieht beides nur, wenn du es je Zugang freigibst.
 - Was Home Assistant einträgt, steht in der App als **„Home Assistant“** – nachvollziehbar für alle.
 - Home Assistant fragt die App alle **30 Sekunden** ab, Ferien, Müll, Essen und Geburtstage alle **10 Minuten**.
   Das funktioniert auch hinter DS-Lite oder CGNAT.

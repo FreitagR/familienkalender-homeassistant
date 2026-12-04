@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.4.0
+
+- Ereignisse für Automationen: „Aufgabe erledigt“, „Tiere versorgt“, „Einkaufsliste“ – mit Person, Titel und wer es eingetragen hat.
+- „Ankunft“ (angekommen / unterwegs, mit Ort) und „Medikament gegeben“ – nur, wenn in der App beim Zugang eingeschaltet.
+- Braucht eine aktuelle App (familienkalender.app ist aktuell).
+
 ## 1.3.1
 
 - Neue Beschreibung mit Bildern – auch im Marketplace auf dem Handy gut lesbar.
