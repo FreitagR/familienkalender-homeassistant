@@ -9,9 +9,23 @@ Bringt den selbst gehosteten Familienkalender nach Home Assistant:
 | `todo.familienkalender_aufgaben_<name>` | Heutige Aufgaben der Person – bei „reihum“ die Person, die heute dran ist. Abhaken wirkt sofort in der App |
 | `todo.familienkalender_aufgaben_wer_zeit_hat` | Heutige Aufgaben ohne feste Person |
 | `todo.familienkalender_<liste>` | Listen wie Einkauf oder Packliste – Hinzufügen, Abhaken, Umbenennen und Löschen in beide Richtungen |
+| `binary_sensor.familienkalender_schulfrei_heute` | An bei Schulferien oder freiem Tag, Attribut `grund` (dazu „… morgen“, standardmäßig aus) |
+| `binary_sensor.familienkalender_feiertag_heute` | An an Feiertagen, Attribut `name` (dazu „… morgen“, standardmäßig aus) |
+| `binary_sensor.familienkalender_mullabfuhr_morgen` | An, wenn morgen eine Tonne abgeholt wird, Attribut `tonnen` |
+| `binary_sensor.familienkalender_kinder_heute_hier_…` | Wechselmodell: an, wenn die Kinder heute im eigenen Haushalt sind |
+| `sensor.familienkalender_mull_<tonne>` | Nächste Abholung der Tonne (Datum), Attribute `tage`, `morgen`, `farbe` |
+| `sensor.familienkalender_essen_heute` | Geplante Mahlzeiten („Abendessen: Lasagne“), Attribut `mahlzeiten` (dazu „morgen“, standardmäßig aus) |
+| `sensor.familienkalender_wechselmodell_…` | Bei wem die Kinder heute sind, Attribut `naechste_uebergabe` |
+| `sensor.familienkalender_nachster_geburtstag` | Datum, Attribute `name`, `wird`, `tage`, `weitere` |
+| `sensor.familienkalender_nachster_termin_<name>` | Beginn des nächsten eigenen Termins (standardmäßig aus) |
 
-Home Assistant fragt die App alle 30 Sekunden ab. Das funktioniert auch, wenn
-Home Assistant zu Hause hinter DS-Lite oder CGNAT läuft.
+Home Assistant fragt die App alle 30 Sekunden ab (Ferien, Müll, Essen,
+Wechselmodell und Geburtstage alle 10 Minuten und kurz nach Mitternacht). Das
+funktioniert auch, wenn Home Assistant zu Hause hinter DS-Lite oder CGNAT läuft.
+
+Die genauen Entitäts-IDs vergibt Home Assistant aus den Namen; sie können leicht
+abweichen. Standardmäßig ausgeschaltete Entitäten aktivierst du beim Gerät
+„Familienkalender“.
 
 ## Installation über den Marketplace (ab Home Assistant 2026.11)
 
@@ -73,4 +87,41 @@ actions:
   - action: notify.mobile_app_handy
     data:
       message: "Mia hat heute noch offene Aufgaben."
+```
+
+Wecker nur an Schultagen (Werktag, keine Ferien, kein Feiertag):
+
+```yaml
+triggers:
+  - trigger: time
+    at: "06:30:00"
+conditions:
+  - condition: time
+    weekday: [mon, tue, wed, thu, fri]
+  - condition: state
+    entity_id: binary_sensor.familienkalender_schulfrei_heute
+    state: "off"
+  - condition: state
+    entity_id: binary_sensor.familienkalender_feiertag_heute
+    state: "off"
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.kinderzimmer
+```
+
+Am Vorabend der Müllabfuhr erinnern:
+
+```yaml
+triggers:
+  - trigger: time
+    at: "19:00:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.familienkalender_mullabfuhr_morgen
+    state: "on"
+actions:
+  - action: notify.mobile_app_handy
+    data:
+      message: "Morgen: {{ state_attr('binary_sensor.familienkalender_mullabfuhr_morgen', 'tonnen') | join(', ') }} rausstellen"
 ```

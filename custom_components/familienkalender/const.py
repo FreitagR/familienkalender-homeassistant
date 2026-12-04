@@ -15,3 +15,6 @@ UPCOMING_DAYS = 7
 
 # Größter Zeitraum pro Abfrage an /api/ha/events
 MAX_RANGE_DAYS = 120
+
+# Ferien, Müll, Essen, Wechselmodell, Geburtstage ändern sich selten
+EXTRAS_INTERVAL = timedelta(minutes=10)

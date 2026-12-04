@@ -81,6 +81,63 @@ class Snapshot:
     tasks: list[TaskEntry]
 
 
+@dataclass(slots=True)
+class DayInfo:
+    date: str
+    holiday: str | None
+    school_free: str | None
+    # [{"slot", "label", "title"}]
+    meals: list[dict[str, str]]
+    # [{"kind", "title"}]
+    waste: list[dict[str, str]]
+
+
+@dataclass(slots=True)
+class WasteNext:
+    key: str
+    kind: str
+    title: str
+    color: str
+    date: str
+
+
+@dataclass(slots=True)
+class CoParenting:
+    link_id: str
+    current: str
+    home: bool
+    children: list[str]
+    nights_until: int | None
+    # {"date", "time", "place", "to"} oder None
+    next: dict[str, str | None] | None
+
+
+@dataclass(slots=True)
+class Birthday:
+    name: str
+    date: str
+    turns: str | None
+
+
+@dataclass(slots=True)
+class Extras:
+    today: DayInfo
+    tomorrow: DayInfo
+    waste: list[WasteNext]
+    coparenting: list[CoParenting]
+    birthdays: list[Birthday]
+
+
+def _day(raw: dict[str, Any]) -> DayInfo:
+    return DayInfo(
+        date=raw["date"],
+        holiday=raw.get("holiday"),
+        school_free=raw.get("schoolFree"),
+        meals=raw.get("meals", []),
+        waste=raw.get("waste", []),
+    )
+
+
 class FamilienkalenderApi:
     """Ruft die App über HTTPS auf; Anmeldung per Bearer-Token."""
 
@@ -174,6 +231,30 @@ class FamilienkalenderApi:
             )
             for e in data
         ]
+
+    async def extras(self) -> Extras | None:
+        """Ferien, Feiertage, Müll, Essen, Wechselmodell und Geburtstage – None bei älteren App-Versionen."""
+        try:
+            data = await self._request("GET", "/extras")
+        except FamilienkalenderNotFound:
+            return None
+        return Extras(
+            today=_day(data["today"]),
+            tomorrow=_day(data["tomorrow"]),
+            waste=[WasteNext(key=w.get("key", w["kind"]), kind=w["kind"], title=w["title"], color=w["color"], date=w["date"]) for w in data.get("waste", [])],
+            coparenting=[
+                CoParenting(
+                    link_id=c["linkId"],
+                    current=c["current"],
+                    home=c["home"],
+                    children=c.get("children", []),
+                    nights_until=c.get("nightsUntil"),
+                    next=c.get("next"),
+                )
+                for c in data.get("coparenting", [])
+            ],
+            birthdays=[Birthday(name=b["name"], date=b["date"], turns=b.get("turns")) for b in data.get("birthdays", [])],
+        )
 
     async def complete_task(self, task_id: str, due_date: str, done: bool) -> None:
         await self._request("POST", f"/tasks/{task_id}/complete", {"date": due_date, "done": done})
