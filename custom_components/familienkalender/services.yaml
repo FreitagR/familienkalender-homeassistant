@@ -1,0 +1,11 @@
+press_as:
+  target:
+    entity:
+      integration: familienkalender
+      domain: button
+  fields:
+    name:
+      required: false
+      example: Emma
+      selector:
+        text:

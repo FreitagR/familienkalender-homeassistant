@@ -21,6 +21,10 @@ class FamilienkalenderNotFound(FamilienkalenderError):
     """Eintrag gibt es nicht (mehr)."""
 
 
+class FamilienkalenderRejected(FamilienkalenderError):
+    """Die App lehnt ab (z. B. schon eingetragen, nicht freigegeben) – Text zum Anzeigen."""
+
+
 @dataclass(slots=True)
 class TodoEntry:
     uid: str
@@ -74,11 +78,51 @@ class EventEntry:
 
 
 @dataclass(slots=True)
+class Slot:
+    slot: str
+    time: str
+    done: bool
+    by: str | None
+
+
+@dataclass(slots=True)
+class PetCare:
+    id: str
+    name: str
+    species: str | None
+    feeding: list[Slot]
+    walks: list[Slot]
+    walkable: bool
+    last_feed: str | None
+    last_walk: str | None
+
+
+@dataclass(slots=True)
+class Medication:
+    id: str
+    person_id: str
+    person: str
+    name: str
+    dose: str | None
+    as_needed: bool
+    today: list[Slot]
+    last_given_at: str | None
+    next_allowed_at: str | None
+
+
+@dataclass(slots=True)
 class Snapshot:
     today: str
     lists: dict[str, TodoListData]
     people: dict[str, Person]
     tasks: list[TaskEntry]
+    pets: dict[str, PetCare]
+    # None: für diesen Zugang nicht freigegeben (oder ältere App)
+    medications: dict[str, Medication] | None
+
+
+def _slots(raw: list[dict[str, Any]]) -> list[Slot]:
+    return [Slot(slot=s["slot"], time=s["time"], done=s["done"], by=s.get("by")) for s in raw]
 
 
 @dataclass(slots=True)
@@ -166,6 +210,12 @@ class FamilienkalenderApi:
                     raise FamilienkalenderAuthError("Zugangsschlüssel ungültig")
                 if resp.status == 404:
                     raise FamilienkalenderNotFound(path)
+                if resp.status in (400, 403, 409):
+                    try:
+                        message = (await resp.json()).get("message")
+                    except (aiohttp.ContentTypeError, ValueError):
+                        message = None
+                    raise FamilienkalenderRejected(message if isinstance(message, str) else f"HTTP {resp.status}")
                 if resp.status >= 400:
                     raise FamilienkalenderError(f"HTTP {resp.status}")
                 if resp.status == 204:
@@ -212,6 +262,37 @@ class FamilienkalenderApi:
                 )
                 for t in data.get("tasks", [])
             ],
+            pets={
+                p["id"]: PetCare(
+                    id=p["id"],
+                    name=p["name"],
+                    species=p.get("species"),
+                    feeding=_slots(p.get("feeding", [])),
+                    walks=_slots(p.get("walks", [])),
+                    walkable=p.get("walkable", False),
+                    last_feed=p.get("lastFeed"),
+                    last_walk=p.get("lastWalk"),
+                )
+                for p in data.get("pets", [])
+            },
+            medications=(
+                {
+                    m["id"]: Medication(
+                        id=m["id"],
+                        person_id=m["personId"],
+                        person=m["person"],
+                        name=m["name"],
+                        dose=m.get("dose"),
+                        as_needed=m["asNeeded"],
+                        today=_slots(m.get("today", [])),
+                        last_given_at=m.get("lastGivenAt"),
+                        next_allowed_at=m.get("nextAllowedAt"),
+                    )
+                    for m in data["medications"]
+                }
+                if data.get("medications") is not None
+                else None
+            ),
         )
 
     async def events(self, start: date, end: date) -> list[EventEntry]:
@@ -255,6 +336,14 @@ class FamilienkalenderApi:
             ],
             birthdays=[Birthday(name=b["name"], date=b["date"], turns=b.get("turns")) for b in data.get("birthdays", [])],
         )
+
+    async def log_pet(self, pet_id: str, kind: str, name: str | None = None) -> None:
+        """„Gefüttert“ (FEED) bzw. „Gassi“ (WALK) – die passende Zeit wählt die App."""
+        await self._request("POST", f"/pets/{pet_id}/log", {"kind": kind, "name": name})
+
+    async def give_medication(self, course_id: str, name: str | None = None) -> None:
+        """„Gegeben“ für die fällige Zeit (bei Bedarf: jetzt)."""
+        await self._request("POST", f"/medications/{course_id}/give", {"name": name})
 
     async def complete_task(self, task_id: str, due_date: str, done: bool) -> None:
         await self._request("POST", f"/tasks/{task_id}/complete", {"date": due_date, "done": done})

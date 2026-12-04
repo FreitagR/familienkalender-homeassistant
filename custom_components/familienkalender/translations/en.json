@@ -4,12 +4,17 @@
       "user": {
         "title": "Connect Familienkalender",
         "description": "Enter the app address and the access key from Settings → Home Assistant.",
-        "data": { "url": "Address", "token": "Access key" }
+        "data": {
+          "url": "Address",
+          "token": "Access key"
+        }
       },
       "reauth_confirm": {
         "title": "New access key",
         "description": "The current key is invalid. Please create a new one in the app.",
-        "data": { "token": "Access key" }
+        "data": {
+          "token": "Access key"
+        }
       }
     },
     "error": {
@@ -20,6 +25,18 @@
     "abort": {
       "already_configured": "This app is already connected.",
       "reauth_successful": "New access key saved."
+    }
+  },
+  "services": {
+    "press_as": {
+      "name": "Press on behalf of",
+      "description": "Presses a Familienkalender button (pet, medication) and records “<name> (Home Assistant)” in the app.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Who did it, e.g. Emma. Empty: “Home Assistant”."
+        }
+      }
     }
   }
 }

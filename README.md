@@ -18,6 +18,10 @@ Bringt den selbst gehosteten Familienkalender nach Home Assistant:
 | `sensor.familienkalender_wechselmodell_…` | Bei wem die Kinder heute sind, Attribut `naechste_uebergabe` |
 | `sensor.familienkalender_nachster_geburtstag` | Datum, Attribute `name`, `wird`, `tage`, `weitere` |
 | `sensor.familienkalender_nachster_termin_<name>` | Beginn des nächsten eigenen Termins (standardmäßig aus) |
+| `button.familienkalender_<tier>_gefuttert` / `_gassi` | Füttern bzw. Gassi abhaken – in der App steht „Home Assistant“ |
+| `binary_sensor.familienkalender_<tier>_futtern_uberfallig` / `_gassi_uberfallig` | An, wenn eine geplante Zeit seit 30 Minuten offen ist; Attribut `offene_zeiten` |
+| `button.familienkalender_<person>_<mittel>_gegeben` | Medikament als gegeben eintragen (nur, wenn beim Zugang eingeschaltet) |
+| `binary_sensor.familienkalender_<person>_<mittel>_fallig` | An, wenn eine Gabe seit 30 Minuten offen ist |
 
 Home Assistant fragt die App alle 30 Sekunden ab (Ferien, Müll, Essen,
 Wechselmodell und Geburtstage alle 10 Minuten und kurz nach Mitternacht). Das
@@ -54,8 +58,10 @@ und Home Assistant neu starten. Updates spielst du dann selbst ein.
 3. Adresse der App (z. B. `https://familienkalender.app`) und den Schlüssel
    eintragen.
 
-Der Schlüssel darf nur lesen, Aufgaben abhaken und Listen bearbeiten – Termine
-und Aufgaben anlegen oder löschen geht nur in der App. Wird der Zugang in der
+Der Schlüssel darf lesen, Aufgaben und Tiere abhaken und Listen bearbeiten –
+Termine und Aufgaben anlegen oder löschen geht nur in der App. Medikamente
+sieht Home Assistant nur, wenn du sie in der App unter **Einstellungen → Home
+Assistant** beim Zugang einschaltest. Wird der Zugang in der
 App widerrufen, fragt Home Assistant nach einem neuen Schlüssel.
 
 ## Beispiele
@@ -124,4 +130,30 @@ actions:
   - action: notify.mobile_app_handy
     data:
       message: "Morgen: {{ state_attr('binary_sensor.familienkalender_mullabfuhr_morgen', 'tonnen') | join(', ') }} rausstellen"
+```
+
+Lampe im Flur blinkt, solange Gassi überfällig ist:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.familienkalender_balu_gassi_uberfallig
+    to: "on"
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.flur
+    data:
+      flash: long
+```
+
+Taster neben dem Napf – Emma hat gefüttert:
+
+```yaml
+actions:
+  - action: familienkalender.press_as
+    target:
+      entity_id: button.familienkalender_minka_gefuttert
+    data:
+      name: Emma
 ```

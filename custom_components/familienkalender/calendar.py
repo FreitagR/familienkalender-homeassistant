@@ -57,6 +57,7 @@ class FamilienkalenderCalendar(CoordinatorEntity[FamilienkalenderCoordinator], C
     def __init__(self, coordinator: FamilienkalenderCoordinator, entry: FamilienkalenderConfigEntry, person_id: str | None) -> None:
         super().__init__(coordinator)
         self._person_id = person_id
+        self._last_name: str | None = None
         self._attr_unique_id = f"{entry.entry_id}_calendar_{person_id or 'family'}"
         self._attr_device_info = device_info(entry)
         if person_id is None:
@@ -76,7 +77,10 @@ class FamilienkalenderCalendar(CoordinatorEntity[FamilienkalenderCoordinator], C
     def name(self) -> str | None:
         if self._person_id is None:
             return "Familie"
-        return self._person.name if self._person else None
+        # Gelöschte Profile behalten ihren letzten Namen (statt nur „Familienkalender“)
+        if self._person:
+            self._last_name = self._person.name
+        return self._last_name
 
     @property
     def icon(self) -> str | None:

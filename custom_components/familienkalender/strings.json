@@ -4,12 +4,17 @@
       "user": {
         "title": "Familienkalender verbinden",
         "description": "Adresse der App und den Zugangsschlüssel aus Einstellungen → Home Assistant eintragen.",
-        "data": { "url": "Adresse", "token": "Zugangsschlüssel" }
+        "data": {
+          "url": "Adresse",
+          "token": "Zugangsschlüssel"
+        }
       },
       "reauth_confirm": {
         "title": "Neuer Zugangsschlüssel",
         "description": "Der bisherige Schlüssel ist ungültig. Bitte in der App einen neuen erstellen.",
-        "data": { "token": "Zugangsschlüssel" }
+        "data": {
+          "token": "Zugangsschlüssel"
+        }
       }
     },
     "error": {
@@ -20,6 +25,18 @@
     "abort": {
       "already_configured": "Diese App ist bereits verbunden.",
       "reauth_successful": "Neuer Zugangsschlüssel gespeichert."
+    }
+  },
+  "services": {
+    "press_as": {
+      "name": "Im Namen von drücken",
+      "description": "Drückt einen Familienkalender-Knopf (Tier, Medikament) und trägt in der App „<Name> (Home Assistant)“ ein.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Wer es erledigt hat, z. B. Emma. Leer: „Home Assistant“."
+        }
+      }
     }
   }
 }

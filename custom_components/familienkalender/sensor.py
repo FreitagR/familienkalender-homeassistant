@@ -142,8 +142,10 @@ class Meals(_ExtrasSensor):
     @property
     def native_value(self) -> str | None:
         day = self._day
-        if day is None or not day.meals:
+        if day is None:
             return None
+        if not day.meals:
+            return "Nichts geplant"
         text = " · ".join(f"{m['label']}: {m['title']}" for m in day.meals)
         return text if len(text) <= MAX_STATE else text[: MAX_STATE - 1] + "…"
 

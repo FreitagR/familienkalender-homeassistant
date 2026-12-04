@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.3.0
+
+- Knöpfe je Tier: „<Tier> gefüttert“ und „<Tier> Gassi“ – hakt die fällige Zeit ab; in der App steht „Home Assistant“.
+- Schalter „<Tier> Füttern überfällig“ / „Gassi überfällig“: an, wenn eine geplante Zeit seit 30 Minuten offen ist.
+- Medikamente (nur, wenn in der App beim Zugang eingeschaltet): Knopf „<Person> <Mittel> gegeben“ und Schalter „… fällig“.
+- Neue Aktion „Im Namen von drücken“ (`familienkalender.press_as`): trägt z. B. „Emma (Home Assistant)“ ein.
+- „Essen heute“ zeigt „Nichts geplant“ statt „Unbekannt“; Kalender gelöschter Profile behalten ihren Namen.
+
 ## 1.2.0
 
 - Neue Schalter für Automationen: „Schulfrei heute“, „Feiertag heute“, „Müllabfuhr morgen“ und je Wechselmodell „Kinder heute hier“ (dazu „… morgen“, standardmäßig aus).
